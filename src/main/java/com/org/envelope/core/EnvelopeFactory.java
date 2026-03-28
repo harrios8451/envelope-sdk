@@ -28,7 +28,7 @@ public class EnvelopeFactory {
         KmsKeyUnwrapper unwrapper =
                 new KmsKeyUnwrapper(kmsClient, config.getKmsKeyResource());
 
-        AeadCache cache = new AeadCache();
+        AeadCache cache = new AeadCache(config.getCacheTtlMillis());
 
         KeyManager manager = new KeyManager(
                 fetcher,

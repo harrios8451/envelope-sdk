@@ -27,15 +27,14 @@ public class KeyManager {
         Aead cached = cache.get(keyEnum);
         if (cached != null) return cached;
 
+        // Cache miss or expired → fetch latest key
         KeyMetadata metadata = fetcher.fetchMetadata(keyEnum);
         String wrapped = metadata.versions.get(metadata.currentVersion);
 
         byte[] keyBytes = unwrapper.unwrap(wrapped);
-
         Aead aead = provider.getAead(keyBytes);
 
         cache.put(keyEnum, aead);
-
         return aead;
     }
 }

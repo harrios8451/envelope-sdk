@@ -7,13 +7,40 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AeadCache {
-    private final Map<KeyEnum, Aead> cache = new ConcurrentHashMap<>();
+    private static class CacheEntry {
+    Aead aead;
+    long expiryMillis;
+
+    CacheEntry(Aead aead, long ttlMillis) {
+        this.aead = aead;
+        this.expiryMillis = System.currentTimeMillis() + ttlMillis;
+    }
+
+    boolean isExpired() {
+        return System.currentTimeMillis() > expiryMillis;
+    }
+}
+
+    private final Map<KeyEnum, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final long ttlMillis;
+
+    public AeadCache(long ttlMillis) {
+        this.ttlMillis = ttlMillis;
+    }
 
     public Aead get(KeyEnum key) {
-        return cache.get(key);
+        CacheEntry entry = cache.get(key);
+        if (entry != null && !entry.isExpired()) {
+            return entry.aead;
+        }
+        return null;
     }
 
     public void put(KeyEnum key, Aead aead) {
-        cache.put(key, aead);
+        cache.put(key, new CacheEntry(aead, ttlMillis));
+    }
+
+    public void invalidate(KeyEnum key) {
+        cache.remove(key);
     }
 }
